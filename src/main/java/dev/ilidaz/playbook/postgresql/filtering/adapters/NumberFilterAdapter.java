@@ -32,7 +32,7 @@ public abstract class NumberFilterAdapter<T extends Number & Comparable<T>, F ex
         Type[] arguments = type.getActualTypeArguments();
 
         // Assuming your class signature is <T, F, O, I>
-        this.filtersClass = (Class<F>) arguments[0];
+        this.filtersClass = (Class<F>) arguments[1];
     }
 
     @SuppressWarnings("unchecked")
@@ -44,11 +44,11 @@ public abstract class NumberFilterAdapter<T extends Number & Comparable<T>, F ex
         }
 
         if (filters.getGreaterThanEquals() != null) {
-            predicates.add(cb.greaterThanOrEqualTo(path, filters.getGreaterThan()));
+            predicates.add(cb.greaterThanOrEqualTo(path, filters.getGreaterThanEquals()));
         }
 
         if (filters.getLowerThan() != null) {
-            predicates.add(cb.le(path, filters.getLowerThan()));
+            predicates.add(cb.lt(path, filters.getLowerThan()));
         }
 
         if (filters.getLowerThanEquals() != null) {
