@@ -1,6 +1,7 @@
 package dev.ilidaz.playbook.postgresql.global.repos;
 
 import dev.ilidaz.playbook.postgresql.filtering.services.BaseFilterService;
+import dev.ilidaz.playbook.postgresql.sorting.services.BaseOrderService;
 import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.inject.Inject;
 import jakarta.persistence.TypedQuery;
@@ -13,13 +14,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class PlaybookRepo<E, I, F> implements PanacheRepositoryBase<E, I> {
+public abstract class PlaybookRepo<E, I, F, O> implements PanacheRepositoryBase<E, I> {
     @Inject
     BaseFilterService baseFilterService;
+
+    @Inject
+    BaseOrderService baseOrderService;
 
     protected Class<E> entityClass;
     protected Class<I> idClass;
     protected Class<F> filtersClass;
+    protected Class<O> ordersClass;
     protected String idFieldName;
 
     protected PlaybookRepo() {
@@ -43,6 +48,7 @@ public abstract class PlaybookRepo<E, I, F> implements PanacheRepositoryBase<E, 
         this.entityClass = (Class<E>) arguments[0];
         this.idClass = (Class<I>) arguments[1];
         this.filtersClass = (Class<F>) arguments[2];
+        this.ordersClass = (Class<O>) arguments[3];
     }
 
     // ✅ Automate finding the ID Field Name
@@ -56,7 +62,7 @@ public abstract class PlaybookRepo<E, I, F> implements PanacheRepositoryBase<E, 
         }
     }
 
-    public List<E> playbookFind(F filters, Integer page, Integer size) {
+    public List<E> playbookFind(F filters, List<O> orders, Integer page, Integer size) {
         // 1. Get the Builder and Query objects
         CriteriaBuilder cb = getEntityManager().getCriteriaBuilder();
         CriteriaQuery<E> cq = cb.createQuery(entityClass);
@@ -65,6 +71,7 @@ public abstract class PlaybookRepo<E, I, F> implements PanacheRepositoryBase<E, 
         Map<String, From<?, ?>> subtables = new HashMap<>();
 
         List<Predicate> predicates = baseFilterService.generatePredicates(filters, cb, root, subtables, "", cq);
+        List<Order> orderList = baseOrderService.generateOrders(orders, cb, root, subtables);
 
         // 2. Convert the List<Predicate> to an Array
         Predicate[] predicateArray = predicates.toArray(new Predicate[0]);
@@ -73,8 +80,8 @@ public abstract class PlaybookRepo<E, I, F> implements PanacheRepositoryBase<E, 
         // This creates a single combined condition: (p1 AND p2 AND p3...)
         Predicate finalWhereClause = cb.and(predicateArray);
 
-        // 4. Apply the combined Predicate to the query
-        cq.select(root).where(finalWhereClause);
+        // 4. Apply the combined Predicate and ordering to the query
+        cq.select(root).where(finalWhereClause).orderBy(orderList);
 
         TypedQuery<E> typedQuery = getEntityManager().createQuery(cq);
 

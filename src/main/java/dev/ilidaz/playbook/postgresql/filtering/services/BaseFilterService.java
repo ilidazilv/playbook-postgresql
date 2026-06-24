@@ -1,9 +1,9 @@
 package dev.ilidaz.playbook.postgresql.filtering.services;
 
-import dev.ilidaz.playbook.base.filtering.annotations.FieldConfig;
+import dev.ilidaz.playbook.base.common.annotations.FieldConfig;
 import dev.ilidaz.playbook.base.filtering.annotations.FilterConfig;
 import dev.ilidaz.playbook.base.filtering.enums.LogicalFilterType;
-import dev.ilidaz.playbook.base.filtering.enums.RelationType;
+import dev.ilidaz.playbook.base.common.enums.RelationType;
 import dev.ilidaz.playbook.base.global.enums.ErrorCodes;
 import dev.ilidaz.playbook.base.global.exceptions.PlaybookBaseException;
 import dev.ilidaz.playbook.postgresql.filtering.interfaces.FilterAdapterInterface;
@@ -47,6 +47,10 @@ public class BaseFilterService {
             String parentPath,
             AbstractQuery<?> query
     ) {
+        if (filters == null) {
+            return List.of();
+        }
+
         List<Predicate> predicates = new ArrayList<>();
         for (Field dtoField : filters.getClass().getDeclaredFields()) {
             dtoField.setAccessible(true);
