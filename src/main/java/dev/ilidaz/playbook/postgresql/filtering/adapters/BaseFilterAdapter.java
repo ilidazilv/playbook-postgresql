@@ -30,6 +30,10 @@ public class BaseFilterAdapter <F extends BaseFilters<T>, T extends Serializable
             predicates.add(cb.equal(path, filters.getEqualTo()));
         }
 
+        if (filters.getNotEqualTo() != null) {
+            predicates.add(cb.notEqual(path, filters.getNotEqualTo()));
+        }
+
         if (filters.getIsNull() != null) {
             if (Boolean.TRUE.equals(filters.getIsNull())) {
                 predicates.add(cb.isNull(path));
